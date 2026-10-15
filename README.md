@@ -70,6 +70,10 @@ Vista consolidada de todos los cursos con notas finales y faltantes para aprobar
 - GitHub: [@avillaq](https://github.com/avillaq)
 - Proyecto: [Calculadora de Notas UNSA](https://github.com/avillaq/CalculadoraNotasUNSA-ExtensionChrome)
 
+## 🔒 Privacidad
+
+Para conocer cómo se manejan los datos y la justificación de los permisos solicitados, consulta nuestra [Política de Privacidad](privacy.md).
+
 ## 📄 Licencia
 
 Este proyecto está bajo la **Licencia MIT** - ver el archivo [LICENSE.md](LICENSE.md) para más detalles.
