@@ -7,14 +7,21 @@ function init(){
 
     if (curso !== 'Curso Manual') {
         chrome.storage.session.get(['notas']).then(function (result) {
-            let notas = result.notas?.filter(nota => nota.curso === curso);
+            let notas = result.notas?.filter(n => n.curso === curso);
             if (notas) {
-                let identidicador;
-                notas.forEach(curso => {
-                    identidicador = getTipoIndentificador(curso);
+                notas.forEach(item => {
+                    const identidicador = getTipoIndentificador(item);
+                    if (!identidicador) return;
                     
-                    document.querySelector(`#${identidicador}`).value = curso.nota;
-                    document.querySelector(`#peso-${identidicador}`).value = curso.peso.replace('%','');
+                    const inputNota = document.querySelector(`#${identidicador}`);
+                    const inputPeso = document.querySelector(`#peso-${identidicador}`);
+
+                    if (inputNota && item.nota !== undefined) {
+                        inputNota.value = item.nota;
+                    }
+                    if (inputPeso && item.peso !== undefined) {
+                        inputPeso.value = item.peso.replace('%','').trim();
+                    }
                 });
             }
         });

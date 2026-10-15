@@ -1,7 +1,7 @@
 {
   "name": "Calculadora de Notas UNSA",
   "description": "Esta extension permite calcular las notas parciales de todos los cursos del semestre",
-  "version": "1.4",
+  "version": "1.5",
   "manifest_version": 3,
   "permissions": [
     "activeTab",
@@ -24,7 +24,7 @@
   },
   "content_scripts": [
     {
-      "matches": ["http://extranet.unsa.edu.pe/sisacad/parciales18/index.php"],
+      "matches": ["*://extranet.unsa.edu.pe/sisacad/parciales18/index.php"],
       "js": ["js/content-script.js"]
     }
   ],

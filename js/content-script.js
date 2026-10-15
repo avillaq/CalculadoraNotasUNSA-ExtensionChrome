@@ -28,15 +28,17 @@ if (tablaNotas) {
 
 // Se extrae informacion adicional
 
-String.prototype.capitalize = function () { // capitaliza la primera letra
-    return this.charAt(0).toUpperCase() + this.slice(1).toLowerCase();
+function capitalize(texto) {
+    if (!texto) return '';
+    return texto.charAt(0).toUpperCase() + texto.slice(1).toLowerCase();
 }
 
-String.prototype.formatNombre = function () { // formateamos el nombre completo
-    let partes = this.split(',').map(part => part.trim());
-    if (partes.length !== 2) return this.capitalize();
-    let nombres = partes[1].toLowerCase().split(' ').map(n => n.capitalize());
-    let apellidos = partes[0].toLowerCase().split('/').map(a => a.capitalize());
+function formatNombre(texto) {
+    if (!texto) return '';
+    let partes = texto.split(',').map(part => part.trim());
+    if (partes.length !== 2) return capitalize(texto);
+    let nombres = partes[1].toLowerCase().split(' ').map(n => capitalize(n));
+    let apellidos = partes[0].toLowerCase().split('/').map(a => capitalize(a));
     return nombres.concat(apellidos).join(' ');
 }
 
@@ -47,11 +49,11 @@ if (infoElementos && infoElementos.length > 0) {
     // se extrae CUI, Nombre
     const cuiMatch = infoElementos[0].innerText.match(/CUI:\s*(\d+)\s*\[([^\]]+)\]/);
     const cui = cuiMatch?.[1] || '';
-    const nombreEstudiante = cuiMatch?.[2]?.trim().formatNombre() || '';
+    const nombreEstudiante = formatNombre(cuiMatch?.[2]?.trim() || '');
 
     // se extrae Carrera, Periodo
     const periodoMatch = infoElementos[1].innerText.match(/^(.+?)\s*Periodo:\s*(.+)$/);
-    const carrera = periodoMatch?.[1]?.trim().capitalize() || '';
+    const carrera = capitalize(periodoMatch?.[1]?.trim() || '');
     const periodo = periodoMatch?.[2]?.trim() || '';
 
     info.cui = cui;

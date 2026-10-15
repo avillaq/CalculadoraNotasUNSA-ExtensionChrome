@@ -56,7 +56,7 @@ async function init() {
     } else {
         chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
             let url = tabs[0]?.url || '';
-            if (url.search("http://extranet.unsa.edu.pe/sisacad/parciales18") === -1) {
+            if (!url.includes("extranet.unsa.edu.pe/sisacad/parciales18")) {
                 tituloCursos.innerHTML = `Ingresa a la página de notas`;
                 listaCursos.innerHTML = `
                         <div class="no-cursos-container">
