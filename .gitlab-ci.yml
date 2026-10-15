@@ -1,0 +1,12 @@
+pages:
+  stage: deploy
+  image: pandoc/core:latest
+  script:
+    - mkdir -p public
+    - pandoc --standalone --metadata title="Política de Privacidad – Calculadora de Notas UNSA" privacy.md -o public/index.html
+    - cp public/index.html public/privacy.html
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
