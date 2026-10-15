@@ -3,7 +3,7 @@ pages:
   image: pandoc/core:latest
   script:
     - mkdir -p public
-    - pandoc --standalone --metadata title="Política de Privacidad – Calculadora de Notas UNSA" privacy.md -o public/index.html
+    - pandoc --standalone --metadata title="Política de Privacidad – Calculadora de Notas UNSA" PRIVACY.md -o public/index.html
     - cp public/index.html public/privacy.html
   artifacts:
     paths:
