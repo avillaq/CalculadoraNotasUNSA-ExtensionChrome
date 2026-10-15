@@ -1,6 +1,8 @@
 pages:
   stage: deploy
-  image: pandoc/core:latest
+  image:
+    name: pandoc/core:latest
+    entrypoint: [""]
   script:
     - mkdir -p public
     - pandoc --standalone --metadata title="Política de Privacidad – Calculadora de Notas UNSA" PRIVACY.md -o public/index.html
