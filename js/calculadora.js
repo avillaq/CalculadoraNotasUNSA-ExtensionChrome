@@ -1,26 +1,29 @@
-document.addEventListener('DOMContentLoaded',init);
-function init(){
-    
+document.addEventListener('DOMContentLoaded', init);
+function init() {
+
     const urlParams = new URLSearchParams(window.location.search);
     const curso = urlParams.get('curso');
     document.querySelector('#curso').innerText = curso;
 
     if (curso !== 'Curso Manual') {
         chrome.storage.session.get(['notas']).then(function (result) {
-            let notas = result.notas?.filter(n => n.curso === curso);
-            if (notas) {
-                notas.forEach(item => {
-                    const identidicador = getTipoIndentificador(item);
-                    if (!identidicador) return;
-                    
-                    const inputNota = document.querySelector(`#${identidicador}`);
-                    const inputPeso = document.querySelector(`#peso-${identidicador}`);
+            const notasCurso = result.notas?.filter(n => n.curso === curso);
+            if (notasCurso && notasCurso.length > 0) {
+                const { detalles } = CalculosUNSA.procesarNotasCurso(notasCurso);
+                detalles.forEach(item => {
+                    if (!item.id) return;
+
+                    const inputNota = document.querySelector(`#${item.id}`);
+                    const inputPeso = document.querySelector(`#peso-${item.id}`);
 
                     if (inputNota && item.nota !== undefined) {
                         inputNota.value = item.nota;
                     }
                     if (inputPeso && item.peso !== undefined) {
-                        inputPeso.value = item.peso.replace('%','').trim();
+                        inputPeso.value = item.peso.replace('%', '').trim();
+                    }
+                    if (item.reemplazada && inputNota) {
+                        mostrarNotaAnteriorSustitutorio(inputNota, item.nota, item.notaOriginal);
                     }
                 });
             }
@@ -33,32 +36,28 @@ function init(){
         document.querySelector("#nota-final").classList.remove('show');
         document.querySelector("#nota-faltante").classList.remove('show');
 
-        let notaFinal = 0.0;
+        const entradas = [];
         for (let i = 1; i <= 3; i++) {
-            let notaContinua = document.querySelector(`#continua${i}`).value;
-            let pesoContinua = document.querySelector(`#peso-continua${i}`).value;
-
-            let notaExamen = document.querySelector(`#examen${i}`).value;
-            let pesoExamen = document.querySelector(`#peso-examen${i}`).value;
-
-            if (notaContinua && pesoContinua) {
-                notaFinal += (parseFloat(notaContinua) * parseFloat(pesoContinua)) / 100.0;
-            }
-            if (notaExamen && pesoExamen) {
-                notaFinal += (parseFloat(notaExamen) * parseFloat(pesoExamen)) / 100.0;
-            }
+            entradas.push({
+                nota: document.querySelector(`#continua${i}`).value,
+                peso: document.querySelector(`#peso-continua${i}`).value
+            });
+            entradas.push({
+                nota: document.querySelector(`#examen${i}`).value,
+                peso: document.querySelector(`#peso-examen${i}`).value
+            });
         }
-        // Redondear el resultado final a dos decimales
-        notaFinal = notaFinal.toFixed(2);
+
+        const notaFinal = CalculosUNSA.calcularNotaPonderada(entradas).toFixed(2);
         document.querySelector("#nota-final").innerHTML = `NOTA FINAL: ${notaFinal}`;
 
-        getNotaFaltante(notaFinal);
+        mostrarNotaFaltante(notaFinal);
 
         // Añadir animaciones despues de un pequeño delay
         setTimeout(() => {
             document.querySelector("#nota-final").classList.add('show');
             document.querySelector("#nota-faltante").classList.add('show');
-            
+
             window.scrollTo({
                 top: document.documentElement.scrollHeight || document.body.scrollHeight,
                 behavior: 'smooth'
@@ -71,26 +70,27 @@ function init(){
         window.location.href = 'popup.html';
     });
 
-    function getTipoIndentificador(nota) {
-        let parcial = nota.parcial;
-        let continuaMatch = parcial.match(/EVAL\. CONTINUA (\d)/);
-        let examenMatch = parcial.match(/EXAMEN (\d)/);
-    
-        if (continuaMatch) {
-            return "continua"+continuaMatch[1];
-        } else if (examenMatch) {
-            return "examen"+examenMatch[1];
-        }
-        return null; // Retornar null si no coincide con ninguno
+    function mostrarNotaAnteriorSustitutorio(inputNota, notaSusti, notaOriginal) {
+        const inputGroup = inputNota.parentElement;
+        if (!inputGroup) return;
+
+        const notaAnterior = document.createElement('s');
+        notaAnterior.className = 'nota-anterior-susti';
+        notaAnterior.textContent = notaOriginal;
+        notaAnterior.title = `Nota anterior (${notaOriginal}) reemplazada por examen sustitutorio (${notaSusti})`;
+        inputGroup.insertBefore(notaAnterior, inputNota);
+
+        const sustiNum = CalculosUNSA.parseNumero(notaSusti);
+        inputNota.addEventListener('input', function () {
+            const actualNum = CalculosUNSA.parseNumero(inputNota.value);
+            notaAnterior.hidden = actualNum === null || actualNum !== sustiNum;
+        });
     }
 
-    function getNotaFaltante(notaFinal) {
-        let notaMinima = document.querySelector("#nota-minima").value; 
-        let notaFaltante = 0.0;
+    function mostrarNotaFaltante(notaFinal) {
+        const notaMinima = document.querySelector("#nota-minima").value;
         if (notaMinima) {
-            if ((notaMinima - notaFinal) > 0) {
-                notaFaltante = notaMinima - notaFinal;
-            }
+            const notaFaltante = CalculosUNSA.calcularNotaFaltante(notaFinal, notaMinima);
             document.querySelector("#nota-faltante").innerHTML = `NOTA FALTANTE: ${notaFaltante.toFixed(2)}`;
         }
     }

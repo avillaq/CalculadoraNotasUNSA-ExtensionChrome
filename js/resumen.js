@@ -62,7 +62,7 @@ function mostrarResumenCursos(notas, orden = 'mayor') {
 
         resumenHTML += `
             <div class="curso-card">
-                <h3 class="curso-titulo">${curso}</h3>
+                <h3 class="curso-titulo">${escapeHtml(curso)}</h3>
                 <div class="notas-detalle">
                     <div class="nota-item">
                         <span class="nota-label">Nota Final:</span>
@@ -78,9 +78,7 @@ function mostrarResumenCursos(notas, orden = 'mayor') {
                     </div>
                 </div>
                 <div class="notas-parciales">
-                    ${resultados.detalles.map(detalle =>
-            `<small>${detalle.parcial}: ${detalle.nota} (${detalle.peso})</small>`
-        ).join('')}
+                    ${resultados.detalles.map(formatearDetalleParcial).join('')}
                 </div>
             </div>
         `;
@@ -89,34 +87,40 @@ function mostrarResumenCursos(notas, orden = 'mayor') {
     document.querySelector('#resumen-cursos').innerHTML = resumenHTML;
 }
 
+function escapeHtml(texto) {
+    return String(texto ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function formatearDetalleParcial(detalle) {
+    const parcial = escapeHtml(detalle.parcial);
+    const nota = escapeHtml(detalle.nota);
+    const peso = escapeHtml(detalle.peso);
+
+    if (detalle.reemplazada) {
+        const notaOriginal = escapeHtml(detalle.notaOriginal);
+        return `<small>${parcial}: <s class="nota-tachada">${notaOriginal}</s> → ${nota} (${peso})</small>`;
+    }
+
+    return `<small>${parcial}: ${nota} (${peso})</small>`;
+}
+
 function calcularNotasCurso(notasCurso) {
-    let notaFinal = 0.0;
-    let detalles = [];
-
-    notasCurso.forEach(nota => {
-        if (nota.nota && nota.peso) {
-            let notaNum = parseFloat(nota.nota);
-            let pesoNum = parseFloat(nota.peso.replace('%', ''));
-            notaFinal += (notaNum * pesoNum) / 100.0;
-
-            detalles.push({
-                parcial: nota.parcial,
-                nota: nota.nota,
-                peso: nota.peso
-            });
-        }
-    });
-
-    notaFinal = notaFinal.toFixed(2);
-
-    let faltante105 = Math.max(0, 10.5 - parseFloat(notaFinal)).toFixed(2);
-    let faltante110 = Math.max(0, 11.0 - parseFloat(notaFinal)).toFixed(2);
+    const resultado = CalculosUNSA.procesarNotasCurso(notasCurso);
+    const detallesVisibles = resultado.detalles.filter(detalle =>
+        CalculosUNSA.parseNumero(detalle.nota) !== null &&
+        CalculosUNSA.parseNumero(detalle.peso) !== null
+    );
 
     return {
-        notaFinal: notaFinal,
-        faltante105: faltante105,
-        faltante110: faltante110,
-        detalles: detalles
+        notaFinal: resultado.notaFinal,
+        faltante105: resultado.faltante105,
+        faltante110: resultado.faltante110,
+        detalles: detallesVisibles
     };
 }
 
