@@ -10,7 +10,7 @@ Esta extensión de Chrome o navegadores basados en chromium permite a los estudi
 - **Cálculo de nota faltante** para aprobar (10.5 y 11.0)
 - **Calculadora manual** para cursos sin datos automáticos
 - **Interfaz intuitiva** y moderna
-- **Soporte completo** para evaluaciones continuas y exámenes
+- **Soporte completo** para evaluaciones continuas, exámenes y examen sustitutorio
 
 ## 📱 Capturas de Pantalla
 
