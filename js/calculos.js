@@ -5,6 +5,15 @@
 (function (root) {
     'use strict';
 
+    const CAMPOS_PESOS = [
+        'continua1',
+        'examen1',
+        'continua2',
+        'examen2',
+        'continua3',
+        'examen3'
+    ];
+
     /**
      * Convierte un valor numérico o porcentaje (ej. "10%", "8", "10.5") a número.
      * Retorna null si está vacío o no es un número finito válido.
@@ -158,13 +167,80 @@
         };
     }
 
+    /**
+     * Normaliza un mapa { campo: peso } conservando únicamente pesos numéricos válidos (0 a 100).
+     */
+    function normalizarMapaPesos(mapaPesos) {
+        const resultado = {};
+        if (!mapaPesos || typeof mapaPesos !== 'object') return resultado;
+
+        CAMPOS_PESOS.forEach(id => {
+            const numero = parseNumero(mapaPesos[id]);
+            if (numero !== null && numero >= 0 && numero <= 100) {
+                resultado[id] = String(numero);
+            }
+        });
+        return resultado;
+    }
+
+    /**
+     * Combina las notas/pesos oficiales de la extranet con pesos guardados localmente.
+     * La extranet siempre tiene prioridad: los pesos guardados solo rellenan campos sin peso oficial.
+     */
+    function resolverCamposCalculadora(notasCurso, pesosGuardados) {
+        const { detalles } = procesarNotasCurso(notasCurso);
+        const mapa = {};
+
+        CAMPOS_PESOS.forEach(id => {
+            mapa[id] = {
+                id,
+                nota: '',
+                peso: '',
+                pesoDesdeExtranet: false,
+                notaOriginal: '',
+                reemplazada: false
+            };
+        });
+
+        detalles.forEach(item => {
+            if (!item.id || !mapa[item.id]) return;
+
+            const campo = mapa[item.id];
+            campo.nota = item.nota !== undefined && item.nota !== null ? String(item.nota).trim() : '';
+            campo.notaOriginal = item.notaOriginal !== undefined && item.notaOriginal !== null
+                ? String(item.notaOriginal).trim()
+                : '';
+            campo.reemplazada = Boolean(item.reemplazada);
+
+            const pesoNum = parseNumero(item.peso);
+            if (pesoNum !== null) {
+                campo.peso = String(item.peso).replace('%', '').trim();
+                campo.pesoDesdeExtranet = true;
+            }
+        });
+
+        const pesosLimpios = normalizarMapaPesos(pesosGuardados);
+        CAMPOS_PESOS.forEach(id => {
+            if (!mapa[id].pesoDesdeExtranet && Object.prototype.hasOwnProperty.call(pesosLimpios, id)) {
+                mapa[id].peso = pesosLimpios[id];
+            }
+        });
+
+        return {
+            campos: CAMPOS_PESOS.map(id => mapa[id])
+        };
+    }
+
     const api = {
+        CAMPOS_PESOS,
         parseNumero,
         esExamenSustitutorio,
         getTipoIdentificador,
         calcularNotaPonderada,
         calcularNotaFaltante,
-        procesarNotasCurso
+        procesarNotasCurso,
+        normalizarMapaPesos,
+        resolverCamposCalculadora
     };
 
     root.CalculosUNSA = api;
